@@ -1,0 +1,48 @@
+# Render Blueprint Configuration
+# This file allows you to deploy both services at once
+# Go to Render Dashboard → New → Blueprint → Connect Repository
+
+services:
+  # Backend API Service
+  - type: web
+    name: rent-car-services-api
+    env: node
+    region: oregon  # Change to your preferred region
+    plan: free  # Change to 'starter' or 'standard' for paid plans
+    buildCommand: npm install
+    startCommand: npm start
+    rootDir: server
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        sync: false  # Set this manually in Render dashboard
+      - key: JWT_SECRET
+        sync: false  # Set this manually in Render dashboard
+      - key: ADMIN_USERNAME
+        sync: false  # Set this manually in Render dashboard
+      - key: ADMIN_PASSWORD
+        sync: false  # Set this manually in Render dashboard
+      - key: CLIENT_URL
+        sync: false  # Set this after frontend is deployed
+
+  # Frontend Static Site
+  - type: web
+    name: rent-car-services
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    rootDir: client
+    envVars:
+      - key: VITE_API_URL
+        sync: false  # Set this to your backend URL after deployment
+      - key: VITE_USE_MOCK
+        value: "false"
+
+# Note: MongoDB database should be created separately in Render dashboard
+# or use MongoDB Atlas (recommended)
+
+
+
